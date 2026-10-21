@@ -13,6 +13,9 @@ end
 vim.opt.rtp:prepend(lazypath)
 
 require('lazy').setup({
+    {
+        'KingCol13/modelica-nvim'
+    },
 
     -- Mini
     {
@@ -110,24 +113,26 @@ require('lazy').setup({
 
     -- Smart splits for kitty
     {
-        'mrjones2014/smart-splits.nvim',
-        build = './kitty/install-kittens.bash' ,
-        config = function()
-            require('smart-splits').setup({
-                move_cursor_same_row = false,
-                cursor_follows_swapped_bufs = false,
-                resize_mode = {
-                    quit_key = '<ESC>',
-                    resize_keys = { 'h', 'j', 'k', 'l' },
-                    hooks = {
-                        on_enter = nil,
-                        on_leave = nil,
-                    },
+        'smart-splits-nvim/smart-splits.nvim',
+        version = '^3.0.0',
+        -- optional: install a backend
+        dependencies = {
+            {
+                'smart-splits-nvim/backend-kitty',
+                main = 'smart-splits-backend-kitty',
+                opts = {
+                    --[[ backend-specific options go here ]]
                 },
-                multiplexer_integration = nil,
-                disable_multiplexer_nav_when_zoomed = true,
-                kitty_password = nil,
-                log_level = 'info',
+            },
+        },
+        opts = {
+            mux = { backend = 'smart-splits-backend-kitty' },
+        },
+        config=function()
+            require('smart-splits').setup({
+                mux = {
+                    backend = { 'smart-splits-backend-kitty'},
+                },
             })
             vim.keymap.set('n', '<A-h>', require('smart-splits').resize_left)
             vim.keymap.set('n', '<A-j>', require('smart-splits').resize_down)
@@ -143,6 +148,40 @@ require('lazy').setup({
             vim.keymap.set('n', '<leader><leader>l', require('smart-splits').swap_buf_right)
         end
     },
+    -- {
+    --     'mrjones2014/smart-splits.nvim',
+    --     build = './kitty/install-kittens.bash' ,
+    --     config = function()
+    --         require('smart-splits').setup({
+    --             move_cursor_same_row = false,
+    --             cursor_follows_swapped_bufs = false,
+    --             resize_mode = {
+    --                 quit_key = '<ESC>',
+    --                 resize_keys = { 'h', 'j', 'k', 'l' },
+    --                 hooks = {
+    --                     on_enter = nil,
+    --                     on_leave = nil,
+    --                 },
+    --             },
+    --             multiplexer_integration = nil,
+    --             disable_multiplexer_nav_when_zoomed = true,
+    --             kitty_password = nil,
+    --             log_level = 'info',
+    --         })
+    --         vim.keymap.set('n', '<A-h>', require('smart-splits').resize_left)
+    --         vim.keymap.set('n', '<A-j>', require('smart-splits').resize_down)
+    --         vim.keymap.set('n', '<A-k>', require('smart-splits').resize_up)
+    --         vim.keymap.set('n', '<A-l>', require('smart-splits').resize_right)
+    --         vim.keymap.set('n', '<C-h>', require('smart-splits').move_cursor_left)
+    --         vim.keymap.set('n', '<C-j>', require('smart-splits').move_cursor_down)
+    --         vim.keymap.set('n', '<C-k>', require('smart-splits').move_cursor_up)
+    --         vim.keymap.set('n', '<C-l>', require('smart-splits').move_cursor_right)
+    --         vim.keymap.set('n', '<leader><leader>h', require('smart-splits').swap_buf_left)
+    --         vim.keymap.set('n', '<leader><leader>j', require('smart-splits').swap_buf_down)
+    --         vim.keymap.set('n', '<leader><leader>k', require('smart-splits').swap_buf_up)
+    --         vim.keymap.set('n', '<leader><leader>l', require('smart-splits').swap_buf_right)
+    --     end
+    -- },
 
     -- Vimtex
     {
@@ -171,6 +210,16 @@ require('lazy').setup({
                 highlight = { enable = true },
                 indent = { enable = true },
             })
+            local parser_config = require "nvim-treesitter.parsers".get_parser_configs()
+            parser_config.modelica = {
+                install_info = {
+                    url = "https://github.com/OpenModelica/tree-sitter-modelica",
+                    files = {"src/parser.c"},
+                    branch = "master",
+                    generate_requires_npm = false,
+                    requires_generate_from_grammar = false,
+                },
+            }
         end
     },
 
