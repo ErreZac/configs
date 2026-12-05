@@ -196,31 +196,27 @@ require('lazy').setup({
     },
 
     -- Treesitter
+    --
     {
         "nvim-treesitter/nvim-treesitter",
-        build = ":TSUpdate",
+        branch = "main",
         config = function()
-            local configs = require("nvim-treesitter.configs")
-
-            configs.setup({
-                ensure_installed = {
-                    "python", "lua", "c", "bash", "latex", "cpp", "rust", "json", "toml"
-                },
-                sync_install = false,
-                highlight = { enable = true },
-                indent = { enable = true },
+            require("nvim-treesitter").setup({
+                install_dir = vim.fn.stdpath("data") .. "/site",
             })
-            local parser_config = require "nvim-treesitter.parsers".get_parser_configs()
-            parser_config.modelica = {
-                install_info = {
-                    url = "https://github.com/OpenModelica/tree-sitter-modelica",
-                    files = {"src/parser.c"},
-                    branch = "master",
-                    generate_requires_npm = false,
-                    requires_generate_from_grammar = false,
-                },
-            }
-        end
+
+            require("nvim-treesitter").install({
+                "python",
+                "lua",
+                "c",
+                "bash",
+                "latex",
+                "cpp",
+                "rust",
+                "json",
+                "toml",
+            })
+        end,
     },
 
     -- LSP config
@@ -249,18 +245,35 @@ require('lazy').setup({
     --     end,
     -- },
     --
-    {
-        "rebelot/kanagawa.nvim",
-        config = function()
-            require('kanagawa').setup({
-                -- ...
-            })
-            vim.cmd("colorscheme kanagawa-wave")
-            -- vim.cmd("colorscheme kanagawa-dragon")
-            -- vim.cmd("colorscheme kanagawa-lotus")
-        end,
-    },
+    -- {
+    --     "rebelot/kanagawa.nvim",
+    --     config = function()
+    --         require('kanagawa').setup({
+    --             -- ...
+    --         })
+    --         vim.cmd("colorscheme kanagawa-wave")
+    --         -- vim.cmd("colorscheme kanagawa-dragon")
+    --         -- vim.cmd("colorscheme kanagawa-lotus")
+    --     end,
+    -- },
+    --
+{
+    "maxmx03/fluoromachine.nvim",
+    lazy = false,
+    priority = 1000,
+    config = function()
+        local fm = require("fluoromachine")
 
+        fm.setup({
+            glow = true,
+            theme = "fluoromachine",
+            transparent = true,
+        })
+
+        vim.cmd.colorscheme("fluoromachine")
+    end,
+},
+--
     -- oil
     {
         'stevearc/oil.nvim',
@@ -295,53 +308,61 @@ require('lazy').setup({
 -- Plenary and harpoon
 
     'nvim-lua/plenary.nvim',
-    {
-        'ThePrimeagen/harpoon',
-        config = function()
-            require("harpoon").setup({})
-            vim.api.nvim_set_keymap('n', '<leader>hl', ':lua require("harpoon.ui").toggle_quick_menu()<CR>', {noremap = true})
-            vim.api.nvim_set_keymap('n', '<leader>hj', ':lua require("harpoon.ui").nav_next()<CR>', {noremap = true})
-            vim.api.nvim_set_keymap('n', '<leader>hk', ':lua require("harpoon.ui").nav_prev()<CR>', {noremap = true})
-            vim.api.nvim_set_keymap('n', '<leader>hm', ':lua require("harpoon.mark").add_file()<CR>', {noremap = true})
-        end,
-    },
 
     -- Telescope
-
-    {
-        'nvim-telescope/telescope-fzf-native.nvim',
-        build = 'make'
+{
+    "nvim-telescope/telescope.nvim",
+    dependencies = {
+        "nvim-lua/plenary.nvim",
+        {
+            "nvim-telescope/telescope-fzf-native.nvim",
+            build = "make",
+        },
     },
-
-    {
-        'nvim-telescope/telescope.nvim',
-        config = function()
-            require('telescope').setup {
-                extensions = {
-                    fzf = {
-                        fuzzy = true,                    -- false will only do exact matching
-                        override_generic_sorter = true,  -- override the generic sorter
-                        override_file_sorter = true,     -- override the file sorter
-                        case_mode = "smart_case",        -- or "ignore_case" or "respect_case"
-                    }
-                }
-            }
-            require('telescope').load_extension('fzf')
-        end
+    cmd = "Telescope",
+    keys = {
+        { "<C-p>", "<cmd>Telescope find_files<cr>", desc = "Find files" },
+        { "<leader>fg", "<cmd>Telescope live_grep<cr>", desc = "Live grep" },
+        { "<leader>fb", "<cmd>Telescope buffers<cr>", desc = "Buffers" },
+        { "<leader>fh", "<cmd>Telescope oldfiles<cr>", desc = "Recent files" },
+        { "<leader>fs", "<cmd>Telescope lsp_document_symbols<cr>", desc = "Document symbols" },
+        { "<leader>fd", "<cmd>Telescope diagnostics<cr>", desc = "Diagnostics" },
     },
-
-    {
-        "nvim-telescope/telescope-file-browser.nvim",
-        config=function()
-            require("telescope").setup {
-                extensions = {
-                    file_browser = {
-                        theme = "ivy",
-                        hijack_netrw = true,
+    config = function()
+        local telescope = require("telescope")
+        telescope.setup({
+            defaults = {
+                layout_strategy = "horizontal",
+                layout_config = {
+                    horizontal = {
+                        preview_width = 0.55,
+                        width = 0.90,
+                        height = 0.85,
                     },
                 },
-            }
-            require("telescope").load_extension "file_browser"
+                sorting_strategy = "ascending",
+                prompt_position = "top",
+                file_ignore_patterns = {
+                    "%.git/",
+                    "__pycache__/",
+                    "%.pyc",
+                },
+            },
+        })
+
+        telescope.load_extension("fzf")
+    end,
+},
+
+    {
+        "quarto-dev/quarto-nvim",
+        dependencies = {
+            "jmbuhr/otter.nvim",
+            "nvim-treesitter/nvim-treesitter",
+        },
+        config=function()
+            require('quarto').setup{}
+            vim.keymap.set('n', '<leader>qp', require('quarto').quartoPreview, { silent = true, noremap = true })
         end
     },
 })

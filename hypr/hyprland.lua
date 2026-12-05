@@ -65,64 +65,90 @@ hl.env("HYPRCURSOR_SIZE", "24")
 -- for security reasons
 
 -- hl.config({
---   ecosystem = {
---     enforce_permissions = true,
---   },
--- })
+    --   ecosystem = {
+        --     enforce_permissions = true,
+        --   },
+        -- })
 
--- hl.permission("/usr/(bin|local/bin)/grim", "screencopy", "allow")
--- hl.permission("/usr/(lib|libexec|lib64)/xdg-desktop-portal-hyprland", "screencopy", "allow")
--- hl.permission("/usr/(bin|local/bin)/hyprpm", "plugin", "allow")
+        -- hl.permission("/usr/(bin|local/bin)/grim", "screencopy", "allow")
+        -- hl.permission("/usr/(lib|libexec|lib64)/xdg-desktop-portal-hyprland", "screencopy", "allow")
+        -- hl.permission("/usr/(bin|local/bin)/hyprpm", "plugin", "allow")
 
+        -----------------------
+        ----- LOOK AND FEEL ---
+        -----------------------
 
------------------------
----- LOOK AND FEEL ----
------------------------
+        hl.config({
+            general = {
+                gaps_in  = 8,
+                gaps_out = 16,
+                border_size = 3,
 
--- Refer to https://wiki.hypr.land/Configuring/Basics/Variables/
-hl.config({
-    general = {
-        gaps_in  = 8,
-        gaps_out = 16,
-        border_size = 3,
+                col = {
+                    active_border = {
+                        colors = {
+                -- "rgb(72F1B8)", -- Fluoromachine green
+                "rgb(61E2FF)", -- Fluoromachine cyan
+                            "rgb(FC199A)",  -- Fluoromachine magenta
+                            -- "rgb(72F1B8)", -- Neon green
+                            -- "rgb(61E2FF)", -- Electric cyan
+            -- "rgb(C0FF98)", -- Delta green
+            -- "rgb(98FFFB)", -- Delta cyan
+                        },
+                        angle = 45,
+                    },
+        inactive_border = "rgb(463465)",
+                    -- inactive_border = "rgb(38304F)",
+   -- inactive_border = "rgb(492949)",
+                },
 
-        col = {
-            active_border   = {
-                colors = {"rgb(76946a)", "rgb(76946a)"},
-                angle = 45
+                resize_on_border = false,
+                allow_tearing = false,
+                layout = "scrolling",
             },
-            inactive_border = "rgb(1f1f28)",
-        },
 
-        resize_on_border = false,
-        allow_tearing = false,
-        layout = "scrolling",
-    },
+            decoration = {
+                rounding       = 12,
+                rounding_power = 2,
 
-    decoration = {
-        rounding       = 16,
-        rounding_power = 2,
+                active_opacity   = 1.0,
+                inactive_opacity = 0.9,
 
-        -- Change transparency of focused and unfocused windows
-        active_opacity   = 1.0,
-        inactive_opacity = 0.9,
+                shadow = {
+                    enabled      = true,
+                    range        = 28,
+                    render_power = 3,
 
-        shadow = {
-            enabled      = true,
-            range        = 20,
-            render_power = 2,
-            color        = "rgb(1f1f28)",
-            color_inactive = "rgb(727169)",
-            offset = {2, 2},
-        },
+                    -- Magenta glow
+                    --
+                    color = "rgba(FC199A44)",  -- Fluoromachine magenta
+                -- color = "rgba(61E2FF44)", -- Fluoromachine cyan
+                    -- color = "rgba(72F1B844)",
+        color_inactive = "rgba(20093355)",
+                    -- color = "rgba(72F1B844)",
+                    -- color_inactive = "rgba(38304F33)",
+    -- color = "rgba(C0FF9844)",
+    -- color_inactive = "rgba(92539333)",
+
+                    offset = {0, 0},
+                },
 
         blur = {
-            enabled   = false,
+            enabled   = true,
             size      = 3,
             passes    = 1,
-            vibrancy  = 0.1696,
+            vibrancy  = 0.25,
         },
     },
+
+group = {
+    col = {
+        border_active = "rgb(72F1B8)",
+        border_inactive = "rgb(463465)",
+        border_locked_active = "rgb(61E2FF)",
+        border_locked_inactive = "rgb(463465)",
+    },
+},
 
     animations = {
         enabled = true,
@@ -476,6 +502,9 @@ hl.bind(mainMod .. " + mouse_up",   hl.dsp.focus({ workspace = "e-1" }))
 -- Move/resize windows with mainMod + LMB/RMB and dragging
 hl.bind(mainMod .. " + mouse:272", hl.dsp.window.drag(),   { mouse = true })
 hl.bind(mainMod .. " + mouse:273", hl.dsp.window.resize(), { mouse = true })
+
+hl.bind(mainMod .. " + SHIFT + Return", 
+    hl.dsp.exec_cmd("kitty -e nvim /home/zac/.config/conky/todo.md"))
 
 -- Power
 
